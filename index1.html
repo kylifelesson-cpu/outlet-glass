@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outlet Consumer Beer Record App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #006400;
+      margin-bottom: 25px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #008000;
+      box-shadow: 0 0 4px rgba(0,128,0,0.4);
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    .button-group {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .save-btn {
+      background: #008000;
+      color: white;
+    }
+
+    .clear-btn {
+      background: #777;
+      color: white;
+    }
+
+    .export-btn {
+      background: #0078d4;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #d83b01;
+      color: white;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+      font-weight: bold;
+    }
+
+    .success {
+      background: #dff6dd;
+      color: #107c10;
+    }
+
+    .error {
+      background: #fde7e9;
+      color: #a80000;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 9px;
+      text-align: left;
+    }
+
+    th {
+      background: #006400;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .summary {
+      margin-top: 20px;
+      background: #eef6ef;
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+      font-weight: bold;
+      color: #333;
+    }
+
+    @media (max-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: span 1;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Outlet Consumer Beer Record App</h1>
+
+    <form id="recordForm">
+      <div class="form-grid">
+
+        <div>
+          <label for="outletCode">Outlet Code</label>
+          <input type="text" id="outletCode" placeholder="Enter Outlet Code" required />
+        </div>
+
+        <div>
+          <label for="outletName">Outlet Name</label>
+          <input type="text" id="outletName" placeholder="Enter Outlet Name" required />
+        </div>
+
+        <div class="full-width">
+          <label for="consumerPhone">Consumer Phone Number</label>
+          <input 
+            type="text" 
+            id="consumerPhone" 
+            placeholder="Example: 02012345678" 
+            maxlength="11"
+            required 
+          />
+        </div>
+
+        <div>
+          <label for="beerPurchased">Total Beer Purchased</label>
+          <input type="number" id="beerPurchased" placeholder="Enter total beer purchased" min="0" required />
+        </div>
+
+        <div>
+          <label for="glassesReceived">Total Glasses Received</label>
+          <input type="number" id="glassesReceived" placeholder="Enter total glasses received" min="0" required />
+        </div>
+
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="save-btn">Save Record</button>
+        <button type="button" class="clear-btn" onclick="clearForm()">Clear Form</button>
+        <button type="button" class="export-btn" onclick="exportToCSV()">Export to CSV</button>
+      </div>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <div class="summary">
+      <div>Total Records: <span id="totalRecords">0</span></div>
+      <div>Total Beer Purchased: <span id="totalBeer">0</span></div>
+      <div>Total Glasses Received: <span id="totalGlasses">0</span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Outlet Code</th>
+          <th>Outlet Name</th>
+          <th>Consumer Phone</th>
+          <th>Total Beer Purchased</th>
+          <th>Total Glasses Received</th>
+          <th>Created Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="recordTableBody">
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let records = JSON.parse(localStorage.getItem("outletConsumerRecords")) || [];
+
+    document.getElementById("recordForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const outletCode = document.getElementById("outletCode").value.trim();
+      const outletName = document.getElementById("outletName").value.trim();
+      const consumerPhone = document.getElementById("consumerPhone").value.trim();
+      const beerPurchased = document.getElementById("beerPurchased").value;
+      const glassesReceived = document.getElementById("glassesReceived").value;
+
+      const phonePattern = /^020\d{8}$/;
+
+      if (!phonePattern.test(consumerPhone)) {
+        showMessage("Consumer Phone Number must start with 020 and have 8 digits after it. Example: 02012345678", "error");
+        return;
+      }
+
+      if (beerPurchased < 0 || glassesReceived < 0) {
+        showMessage("Beer Purchased and Glasses Received cannot be negative.", "error");
+        return;
+      }
+
+      const record = {
+        outletCode: outletCode,
+        outletName: outletName,
+        consumerPhone: consumerPhone,
+        beerPurchased: Number(beerPurchased),
+        glassesReceived: Number(glassesReceived),
+        createdDate: new Date().toLocaleString()
+      };
+
+      records.push(record);
+      localStorage.setItem("outletConsumerRecords", JSON.stringify(records));
+
+      showMessage("Record saved successfully.", "success");
+      clearForm();
+      displayRecords();
+    });
+
+    function displayRecords() {
+      const tableBody = document.getElementById("recordTableBody");
+      tableBody.innerHTML = "";
+
+      let totalBeer = 0;
+      let totalGlasses = 0;
+
+      records.forEach(function(record, index) {
+        totalBeer += Number(record.beerPurchased);
+        totalGlasses += Number(record.glassesReceived);
+
+        const row = `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${record.outletCode}</td>
+            <td>${record.outletName}</td>
+            <td>${record.consumerPhone}</td>
+            <td>${record.beerPurchased}</td>
+            <td>${record.glassesReceived}</td>
+            <td>${record.createdDate}</td>
+            <td>
+              <button class="delete-btn" onclick="deleteRecord(${index})">Delete</button>
+            </td>
+          </tr>
+        `;
+
+        tableBody.innerHTML += row;
+      });
+
+      document.getElementById("totalRecords").innerText = records.length;
+      document.getElementById("totalBeer").innerText = totalBeer;
+      document.getElementById("totalGlasses").innerText = totalGlasses;
+    }
+
+    function deleteRecord(index) {
+      if (confirm("Are you sure you want to delete this record?")) {
+        records.splice(index, 1);
+        localStorage.setItem("outletConsumerRecords", JSON.stringify(records));
+        displayRecords();
+        showMessage("Record deleted successfully.", "success");
+      }
+    }
+
+    function clearForm() {
+      document.getElementById("recordForm").reset();
+    }
+
+    function showMessage(text, type) {
+      const messageBox = document.getElementById("message");
+      messageBox.innerText = text;
+      messageBox.className = "message " + type;
+      messageBox.style.display = "block";
+
+      setTimeout(function() {
+        messageBox.style.display = "none";
+      }, 4000);
+    }
+
+    function exportToCSV() {
+      if (records.length === 0) {
+        showMessage("No records available to export.", "error");
+        return;
+      }
+
+      let csvContent = "No,Outlet Code,Outlet Name,Consumer Phone,Total Beer Purchased,Total Glasses Received,Created Date\n";
+
+      records.forEach(function(record, index) {
+        csvContent += `${index + 1},"${record.outletCode}","${record.outletName}","${record.consumerPhone}",${record.beerPurchased},${record.glassesReceived},"${record.createdDate}"\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", "outlet_consumer_records.csv");
+      link.style.display = "none";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    displayRecords();
+  </script>
+
+</body>
+</html>
